@@ -1,0 +1,28 @@
+- name: create ec2 instances and route53 records
+  hosts: all
+  connection: local
+  vars:
+    sg_id: sg-0cdaa4238c78d62b9
+    ami_id: ami-0055977a6e828a4f4
+    domain_name: daws-hemalatha.online
+    env: dev
+    instances:
+      - mongodb
+      - catalogue
+  tasks:
+    - name: create ec2 instance
+      amazon.aws.ec2_instance:
+        instance_type: t3.micro
+        security_group: "{{ sg_id }}"
+        image_id: "{{ ami_id }}"
+        name: "{{ item }}-{{ env }}"
+        tags:
+          Project: Roboshop
+          Component: "{{ item }}"
+          Environment: "{{ env }}"
+      loop: "{{ instances }}"
+      register: ec2_output
+
+    - name: print ec2_ouput output
+      ansible.builtin.debug:
+       msg: "{{ ec2_output }}"  
