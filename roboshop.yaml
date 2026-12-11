@@ -10,7 +10,8 @@
       - mongodb
       - catalogue
   tasks:
-    - name: create ec2 instance
+     ### CREATE ###
+    - name: create ec2 instances
       amazon.aws.ec2_instance:
         instance_type: t3.micro
         security_group: "{{ sg_id }}"
@@ -22,10 +23,12 @@
           Environment: "{{ env }}"
       loop: "{{ instances }}"
       register: ec2_output
+      when: action == "create"
 
     - name: print ec2_ouput output
       ansible.builtin.debug:
        msg: "{{ ec2_output }}"
+       when: action == "create"
 
     - name: create route53 records
       amazon.aws.route53:
@@ -38,6 +41,7 @@
         wait: false
         overwrite: true
       loop: "{{ ec2_output.results }}"
+      when: action == "create"
 
     - name: create route53 record for frontend
       amazon.aws.route53:
@@ -50,4 +54,37 @@
         wait: false
         overwrite: true
       loop: "{{ ec2_output.results }}"
-      when: item.item == "frontend"
+      when:
+       - item.item == "frontend"
+       - action == "create"
+
+       ### DESTROY ###
+
+    - name: delete route53 record for frontend
+      amazon.aws.route53:
+        state: absent
+        zone: "{{ doamin_name }}"
+        record: "roboshop-{{ env }}.{{ domain_name }}"
+        type: A
+        ttl: 1
+      loop: "{{ instances }}"
+      when:
+         - item == "frontend"
+         - action == "destroy"
+      
+    - name: delete route53 records
+      amazon.aws.route53:
+        state: absent
+        zone: "{{ doamin_name }}"
+        record: "{{ item }}-{{ env }}.{{ doamin_name }}"
+        type: A
+        ttl: 1
+      loop: "{{ instances }}"
+      when: action == "destroy"
+
+    - name: delete EC2 instances
+      amazon.aws.ec2-instance:
+       state: absent
+       name: "{{ item }}-{{ env }}"
+       wait: false
+       when: action == "create"
