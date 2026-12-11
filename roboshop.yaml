@@ -27,7 +27,7 @@
 
     - name: print ec2_ouput output
       ansible.builtin.debug:
-       msg: "{{ ec2_output }}"
+        msg: "{{ ec2_output }}"
       when: action == "create"
 
     - name: create route53 records
@@ -84,7 +84,8 @@
 
     - name: delete EC2 instances
       amazon.aws.ec2_instance:
-       state: absent
-       name: "{{ item }}-{{ env }}"
-       wait: false
+        state: absent
+        name: "{{ item }}-{{ env }}"
+        wait: false
+      loop: "{{ instances }}" 
       when: action == "destroy"
