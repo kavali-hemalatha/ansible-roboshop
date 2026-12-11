@@ -29,7 +29,7 @@
         state: directory      
 
     - name: delete catalogue zip file
-      andible.builtin.file:
+      ansible.builtin.file:
         path: /tmp/catalogue.zip
         state: absent
 
@@ -39,7 +39,7 @@
         dest: /tmp/catalogue.zip
 
     - name: unarchive catalogue code
-      anible.builtin.unarchive:
+      ansible.builtin.unarchive:
         src: /tmp/catalogue.zip
         dest: /app
         remote_src: yes
@@ -68,7 +68,7 @@
       register: catalogue_output
 
     - name: print the output
-      ansibe.builtin.debug:
+      ansible.builtin.debug:
         msg: "{{ catalogue_output }}"
 
     - name: load the products
