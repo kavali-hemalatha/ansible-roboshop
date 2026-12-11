@@ -58,7 +58,7 @@
        - item.item == "frontend"
        - action == "create"
 
-       ### DESTROY ###
+     ### DESTROY ###
 
     - name: delete route53 record for frontend
       amazon.aws.route53:
