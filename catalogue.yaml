@@ -56,7 +56,7 @@
     - name: copy mongo repo
       ansible.builtin.copy:
         scr: mongo.repo
-        dest: /etc/yum.repos.d/mongo.rep
+        dest: /etc/yum.repos.d/mongo.repo
 
     - name: install mongodb client
       ansible.builtin.dnf:
