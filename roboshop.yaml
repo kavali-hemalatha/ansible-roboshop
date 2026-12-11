@@ -28,7 +28,7 @@
     - name: print ec2_ouput output
       ansible.builtin.debug:
        msg: "{{ ec2_output }}"
-       when: action == "create"
+      when: action == "create"
 
     - name: create route53 records
       amazon.aws.route53:
@@ -87,4 +87,4 @@
        state: absent
        name: "{{ item }}-{{ env }}"
        wait: false
-       when: action == "create"
+      when: action == "destroy"
