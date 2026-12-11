@@ -63,7 +63,7 @@
     - name: delete route53 record for frontend
       amazon.aws.route53:
         state: absent
-        zone: "{{ doamin_name }}"
+        zone: "{{ domain_name }}"
         record: "roboshop-{{ env }}.{{ domain_name }}"
         type: A
         ttl: 1
@@ -75,8 +75,8 @@
     - name: delete route53 records
       amazon.aws.route53:
         state: absent
-        zone: "{{ doamin_name }}"
-        record: "{{ item }}-{{ env }}.{{ doamin_name }}"
+        zone: "{{ domain_name }}"
+        record: "{{ item }}-{{ env }}.{{ domain_name }}"
         type: A
         ttl: 1
       loop: "{{ instances }}"
