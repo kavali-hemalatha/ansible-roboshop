@@ -1,0 +1,64 @@
+- name: install and configure cart component
+  hosts: cart
+  become: yes
+  tasks:
+    - name: enable nodejs 20 version
+      ansible.builtin.command: dnf module enable nodejs:20 -y
+
+    - name: install nodejs 20 version
+      ansible.builtin.dnf:
+        name: nodejs
+        state: present
+
+    - name: create roboshop system cart
+      ansible.builtin.cart:
+        name: roboshop
+        system: true
+        home: /app
+        shell: /sbin/nologin/
+        comment: " Roboshop system cart"
+
+    - name: delete app directory
+      ansible.builtin.file:
+        path: /app
+        state: absent
+
+    - name: create app directory
+      ansible.builtin.file:
+        path: /app
+        state: directory
+
+    - name: remove existing code
+      ansible.builtin.file:
+        path: /tmp/cart.zip
+        state: absent
+
+    - name: download cart code
+      ansible.builtin.get_url:
+        url: https://roboshop-artifacts.s3.amazonaws.com/cart-v3.zip
+        dest: /tmp/cart.zip
+
+    - name: unarchive cart code
+      ansible.builtin.unarchive:
+        src: /tmp/cart.zip
+        dest: /app
+        remote_src: yes
+
+    - name: install dependencies
+      community.general.npm:
+        path: /app/
+
+    - name: copy cart service file
+      ansible.builtin.template:
+        src: cart.service
+        dest: /etc/systemd/system/cart.service
+        
+    - name: system service deamon reload
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: enable and restart cart
+      ansible.builtin.service:
+        name: cart
+        state: restarted
+        enabled: yes
