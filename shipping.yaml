@@ -65,8 +65,8 @@
 
     - name: install dependencies for mysql
       ansible.builtin.pip:
-        name:
-        executables: pip3.9
+        name: "{{ item }}"
+        executable: pip3.9
       loop:
       - PyMySQL
       - cryptography  
