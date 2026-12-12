@@ -61,7 +61,15 @@
 
     - name: daemon reload
       ansible.builtin.systemd_service:
-        daemon_reload: true 
+        daemon_reload: true
+
+    - name: install dependencies for mysql
+      ansible.builtin.pip:
+        name:
+        executables: pip3.9
+      loop:
+      - PyMySQL
+      - cryptography  
 
     - name: loading shipping schema into mysql
       community.mysql.mysql_db:
