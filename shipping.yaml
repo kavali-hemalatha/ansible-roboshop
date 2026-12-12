@@ -7,8 +7,8 @@
         name: "{{ item }}" 
         state: present
       loop:
-       - maven
-       - mysql  
+      - maven
+      - mysql  
 
     - name: create system user roboshop
       ansible.builtin.user:
@@ -72,9 +72,9 @@
         login_password: RoboShop@1
         target: "{{ item }}"
       loop:
-    - /app/db/schema.sql
-    - /app/db/app-user.sql 
-    - /app/db/master-data.sql
+      - /app/db/schema.sql
+      - /app/db/app-user.sql 
+      - /app/db/master-data.sql
   
     - name: start and enable shipping
       ansible.builtin.service:
