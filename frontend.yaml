@@ -1,0 +1,43 @@
+- name: install and configure nginx
+  hosts: frontend
+  become: yes
+  tasks:
+    - name: enable nginx 1.26 version
+      ansible.builtin.command: dnf module enable nginx:1.26 -y
+
+    - name: install nginx
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+
+    - name: Remove the entire directory
+      ansible.builtin.file:
+        path: /usr/share/nginx/html
+        state: absent
+
+    - name: create html directory
+      ansible.builtin.file:
+        path: /usr/share/nginx/html
+        state: directory
+
+    - name: download frontend
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/frontend-v4.zipcd
+        dest: /tmp/frontend.zip
+
+    - name: unarchieve frontend
+      ansible.builtin.unarchive:
+        src: /tmp/frontend.zip
+        dest: /usr/share/nginx/html
+        remote_src: yes
+
+    - name: copy roboshop conf file
+      ansible.builtin.copy:
+       src: roboshop.conf
+       dest: /etc/nginx/default.d/roboshop.conf
+
+    - name: restart nginx
+      ansible.builtin.service:
+       name: nginx
+       state: restarted
+       enabled: yes
